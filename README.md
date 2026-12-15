@@ -52,7 +52,7 @@ A few things stood out:
 
 ### Trials by status
 
-![Trials by status](outputs/trials_by_status.png)
+![Trials by status](https://github.com/atchayaravikumar07-ship-it/nsclc-trial-data-curation/blob/40bfb9043eaa3330318f74f3f5d76c4a7b5cae34/outputs/trials_by_study_status.png)
 
 | Status | Trials |
 |---|---|
