@@ -1,0 +1,54 @@
+# Cleaning Log: NSCLC Clinical Trial Landscape
+
+Date: 10 December 2026
+Source: ClinicalTrials.gov (non-small cell lung cancer, interventional studies, start date 2021 to 2026)
+
+## 1. Raw data
+- Downloaded 2,710 studies as CSV and saved without editing.
+- Loaded into PostgreSQL table raw_studies (all columns as text). Row count: 2,710, same as the download.
+
+## 2. Checks on raw data
+- Study type: all 2,710 are interventional.
+- Missing start dates: 0. Missing enrollment values: 0.
+- 9 study statuses (for example recruiting, completed, terminated).
+- 8 phase values, including Phase 1/2, Phase 2/3 and NA.
+
+## 3. Clean table
+- Created clean_studies from raw_studies: trimmed text, converted enrollment to a number, extracted start_year from the start date, added a has_india_site flag.
+- raw_studies was not changed.
+
+## 4. Phase groups
+- Added column phase_group and filled it from phases (for example PHASE1|PHASE2 became Phase 1/2, NA became Not applicable).
+- Checked: 8 groups, counts match the raw phase counts, total 2,710.
+
+## 5. India sites
+- Flagged trials with a site in India using a strict rule that excludes the US state of Indiana and places such as Indianapolis and Indian Creek.
+- A looser search returned 147 matches, of which 113 mention Indiana, so it was not used.
+- Result: 46 trials. All 46 were checked and each lists a real site in India.
+
+## 6. Sponsors
+- Reviewed the top 30 sponsors by trial count. Top sponsor: AstraZeneca (54 trials), followed by Sun Yat-sen University (48).
+- No duplicate spellings found among the top 30.
+
+## 7. Sponsor groups
+- Checked 12 sponsor names that match major drug companies. No duplicate spellings found.
+- Added column sponsor_group. Genentech was grouped with Roche (19 trials). Seagen, a Pfizer subsidiary, was grouped with Pfizer (45 trials). The original sponsor column was not changed.
+- University of Rochester matched a company search only because of its name and was left unchanged.
+
+## 8. Curation sample
+- Created curation_sample: 40 randomly selected trials from clean_studies.
+- Manually labelled drug_type, endpoint_category and biomarker for each trial. "Unclear" was used where the record did not say. These are  my own judgements.
+- The sample labels were first drafted with AI assistance, then reviewed and corrected by me against each study record.
+- Saved the filled file as curation_sample_filled.csv and loaded it into the table curation_labels. Row count: 40. Label spelling checked.
+
+## 9. Rule check
+- Wrote simple SQL keyword rules for drug type, endpoint and biomarker and compared them with my hand labels on the 40-trial sample.
+- Agreement: drug type 26/40 (65%), endpoint 38/40 (95%), biomarker 37/40 (92.5%).
+- Drug type disagreed most: the rule calls any trial with 2+ interventions a combination, reads only the interventions column (not the title), and knows only a short list of drug names.
+- Biomarker agreement is partly high because most sampled trials mention no biomarker. One rule false positive: a title mentioning earlier     PD-L1 treatment.
+- Conclusion: keyword rules are useful for a first pass on clear fields; drug type and biomarker still need human review.
+
+## 10. Analysis outputs
+- Ran summary queries on clean_studies: trials by phase, status, start year, top 10 sponsors (sponsor_group) and India trials by phase. Results saved as CSV in outputs.
+- Totals checked: start years sum to 2,710; India phases sum to 46.
+- Note: 24 trials have an anticipated 2027 start date; they were kept.
