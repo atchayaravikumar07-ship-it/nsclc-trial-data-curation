@@ -84,7 +84,7 @@ The 24 trials with a 2027 start date have an anticipated date in the registry. I
 
 ### Top 10 sponsors
 
-![Top 10 sponsors](outputs/trials_by_top10_sponsors.png)
+![Top 10 sponsors](https://github.com/atchayaravikumar07-ship-it/nsclc-trial-data-curation/blob/5c38457ed43e9c0cba1318e89d52b2cf3c8b386d/outputs/top10_sponsors.png)
 
 Genentech is grouped with Roche and Seagen with Pfizer. Hospitals and universities are left as separate sponsors. The chart shows the ten sponsors with the most trials, so it does not describe the whole field.
 
