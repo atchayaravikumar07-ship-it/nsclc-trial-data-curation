@@ -194,5 +194,9 @@ You need PostgreSQL and pgAdmin. Power BI Desktop (free, Windows) is only needed
 
 PostgreSQL, SQL (joins, grouping, `CASE`, regular expressions, `CREATE TABLE AS`), pgAdmin, Excel, Power BI (cards, charts, slicers and simple DAX measures), data cleaning and validation, data curation, comparing rules with manual review, documentation and reproducibility.
 
+## Note on AI assistance
+
+AI assistance (Claude) was limited strictly to drafting preliminary labels for a 40-trial test sample. Every SQL query, validation check, and documentation table was written and verified by me, and I manually audited and corrected all 40 sample labels before scaling the SQL rules.
+
 
 
