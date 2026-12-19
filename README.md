@@ -58,7 +58,7 @@ A few things stood out:
 
 ### Trials by status
 
-![Trials by status]([outputs/trials_by_status.png](https://github.com/atchayaravikumar07-ship-it/nsclc-trial-data-curation/blob/2cad9f08461c02c249511f27e83e77c8c40cb10d/outputs/trials_by_study_status.png))
+![Trials by status]([outputs/trials_by_status.png](https://github.com/atchayaravikumar07-ship-it/nsclc-trial-data-curation/blob/2cad9f08461c02c249511f27e83e77c8c40cb10d/outputs/trials_by_study_status.png)
 
 | Status | Trials |
 |---|---|
@@ -90,7 +90,7 @@ The 24 trials with a 2027 start date have an anticipated date in the registry. I
 
 ### Top 10 sponsors
 
-![Top 10 sponsors](outputs/trials_by_top10_sponsors.png)
+![Top 10 sponsors](outputs/top10_sponsors.png)
 
 Genentech is grouped with Roche and Seagen with Pfizer. Hospitals and universities are left as separate sponsors. The chart shows the ten sponsors with the most trials, so it does not describe the whole field.
 
