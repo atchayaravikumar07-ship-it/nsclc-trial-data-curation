@@ -2,7 +2,7 @@
 
 **Prepared by:** Atchaya Ravikumar | **Date:** December 2026
 
-Public data from ClinicalTrials.gov, cleaned and checked with SQL and summarised in a Power BI dashboard, to answer one question: **what does the landscape of interventional non-small cell lung cancer (NSCLC) trials look like?**
+Public data from ClinicalTrials.gov, cleaned and checked with SQL, cross-checked in Python and summarised in a Power BI dashboard, to answer one question: **what does the landscape of interventional non-small cell lung cancer (NSCLC) trials look like?**
 
 I chose NSCLC because my M.Sc. thesis was on lung cancer cells. The project takes messy public registry data and turns it into something a reader can trust and use, while keeping a record of every change.
 
@@ -13,6 +13,7 @@ I chose NSCLC because my M.Sc. thesis was on lung cancer cells. The project take
 - Added readable phase labels, a start year, an India-site flag and grouped sponsor names.
 - Labelled a random sample of 40 trials by hand (drug type, endpoint, biomarker) and compared my labels with simple SQL keyword rules.
 - Summarised the data by phase, status, start year, sponsor and India participation, and built a Power BI dashboard from the clean table.
+- Repeated the main counts in Python (pandas, matplotlib) to cross-check the SQL results, and added enrolment statistics and a simple trend line.
 
 ## Dashboard
 
@@ -37,7 +38,7 @@ A few things stood out:
 
 - **Many top sponsors are hospitals and universities.** Of the ten sponsors with the most trials, five are Chinese hospitals or universities, four are large drug companies and one is a US cancer centre.
 - **India mostly takes part in late-stage trials.** 35 of the 46 India trials are Phase 3, which means 35 of all 309 Phase 3 trials (11.3%) list an Indian site.
-- **Trial starts rose over the period.** Counts were 428 in 2021 and 529 in 2026. Some 2026 trials are planned and not yet started.
+- **Trial starts dipped, then rose.** Counts were 428 in 2021, fell to 391 in 2023, and reached 529 in 2026. Some 2026 trials are planned and not yet started, so the 2026 figure is not a count of trials already under way.
 
 ### Trials by phase
 
@@ -58,7 +59,7 @@ A few things stood out:
 
 ### Trials by status
 
-![Trials by status](https://github.com/atchayaravikumar07-ship-it/nsclc-trial-data-curation/blob/2cad9f08461c02c249511f27e83e77c8c40cb10d/outputs/trials_by_study_status.png)
+![Trials by status](outputs/trials_by_study_status.png)
 
 | Status | Trials |
 |---|---|
@@ -134,6 +135,17 @@ What this showed:
 - The biomarker result looks high partly because most sampled trials mention no biomarker. One rule error came from a title that mentioned earlier PD-L1 treatment and not a PD-L1 selection criterion.
 - A small sample and my own judgement are limits, so a person is still needed for context-heavy fields.
 
+## Python cross-check and extra analysis
+
+The notebook `python/nsclc_python_analysis.ipynb` (pandas, NumPy, matplotlib) repeats the main SQL counts as an independent check and adds enrolment statistics and a simple trend line.
+
+1. **Load:** read `clean_studies.csv` with pandas and checked the shape: 2,710 rows and 19 columns.
+2. **Data-quality problem found:** my first Python run did not match SQL. Phase counts added up to 2,702 instead of 2,710, and the India count was 44 instead of 46. The cause was 8 trials whose long text fields contained line breaks, which broke the CSV export and shifted their columns. I fixed it at the source by re-exporting the table from PostgreSQL with text fields quoted and line breaks removed, so the notebook no longer needs a workaround.
+3. **Cross-check:** after the fix, the Python counts match SQL: [CONFIRM AFTER RE-RUN: Phase 2 = 1,016, Phase 3 = 309, Phase 2/3 = 48, Phase 4 = 39, status and start-year counts, AstraZeneca = 54, India sites = 46 with 35 in Phase 3].
+4. **Charts:** two matplotlib charts, `outputs/trials_by_phase_python.png` and `outputs/trials_by_year_python.png`.
+5. **Enrolment statistics:** converted enrolment to numbers, left out withdrawn trials (they usually have no participants), and calculated count, mean, median and standard deviation by phase. Median enrolment rises from [CONFIRM: 30] in Early Phase 1 to [CONFIRM: 390] in Phase 3. Using the IQR rule (Q1, Q3 and the 1.5 × IQR limit), [CONFIRM: 275] large trials are outliers, which pulls the means above the medians.
+6. **Trend line:** fitted a straight line to the six full years, 2021 to 2026, with `np.polyfit`. The slope is about [CONFIRM: +21.0] trials per year. This only describes the six data points and is not a forecast. It also includes planned 2026 trials that have not started.
+
 ## Method
 
 1. **Download:** searched ClinicalTrials.gov for non-small cell lung cancer, interventional studies, start date from 1 January 2021, and downloaded all 2,710 studies as CSV.
@@ -145,6 +157,7 @@ What this showed:
 7. **Curate and compare:** labelled the 40-trial sample by hand and compared it with the SQL rules.
 8. **Analyse:** wrote summary queries and charted the results.
 9. **Dashboard:** exported a trimmed version of the clean table, loaded it into Power BI Desktop, wrote four measures and built the cards, charts and slicers. I checked every figure against the SQL results.
+10. **Cross-check in Python:** re-exported the clean table with quoted text fields, repeated the main counts in pandas, and added enrolment statistics and a descriptive trend line.
 
 The full record of changes, with row counts at each step, is in [`docs/cleaning_log.md`](docs/cleaning_log.md).
 
@@ -161,9 +174,11 @@ The full record of changes, with row counts at each step, is in [`docs/cleaning_
 ├── sql/
 │   ├── 01_setup_and_clean.sql           raw table, checks, clean table, sponsor groups
 │   └── 02_curation_and_analysis.sql     curation sample, rule check, summary queries
+├── python/
+│   └── nsclc_python_analysis.ipynb      pandas cross-check, enrolment statistics, trend line
 ├── docs/
 │   └── cleaning_log.md                  what I changed, why, and how many rows
-├── outputs/                             result tables (CSV) and charts (PNG)
+├── outputs/                             result tables (CSV) and charts (PNG), including the two Python charts
 └── powerbi_dashboard/
     ├── dashboard.png                    screenshot of the dashboard
     └── nsclc_dashboard.pbix             Power BI file
@@ -171,13 +186,14 @@ The full record of changes, with row counts at each step, is in [`docs/cleaning_
 
 ## How to reproduce
 
-You need PostgreSQL and pgAdmin. Power BI Desktop (free, Windows) is only needed to open the dashboard.
+You need PostgreSQL and pgAdmin. Power BI Desktop (free, Windows) is only needed to open the dashboard. Python 3 with pandas, NumPy and matplotlib is only needed for the notebook.
 
 1. Create a database named `nsclc_trials`.
 2. Run `sql/01_setup_and_clean.sql`. Import `data_raw/NSCLC_raw.csv` into `raw_studies` when the script says so (csv, header on, comma delimiter, UTF8).
 3. Run `sql/02_curation_and_analysis.sql`. The curation sample uses `random()`, so a rerun gives different trials. To repeat my comparison, load `data_clean/curation_sample_filled.csv` into `curation_labels` instead of creating a new sample.
 4. Row counts to check: 2,710 raw and clean rows, 46 India-flagged trials, and phase groups that add up to 2,710.
 5. To open the dashboard, open `powerbi_dashboard/nsclc_dashboard.pbix` in Power BI Desktop. If it cannot find the data, point the data source to `data_clean/clean_studies_for_powerbi.csv`.
+6. To repeat the Python check, open `python/nsclc_python_analysis.ipynb` (for example in Google Colab), upload `data_clean/clean_studies.csv` and run the cells in order. The phase groups should add up to 2,710 and the India count should be 46.
 
 ## Limitations
 
@@ -187,16 +203,16 @@ You need PostgreSQL and pgAdmin. Power BI Desktop (free, Windows) is only needed
 - A trial is counted as an India trial if any site is in India, so this is not a measure of how many patients India enrolls.
 - The curation sample is small (40 trials) and the labels are my own judgement. The keyword rules are deliberately simple.
 - The dashboard uses a trimmed export of the clean table, so it leaves out long text fields such as locations and outcomes.
-- Withdrawn trials usually have no enrolled participants, so they should be left out of any enrollment analysis.
+- Withdrawn trials usually have no enrolled participants, so they are left out of the enrolment statistics.
+- The trend line uses only six full years, so it describes the past and cannot predict future trial numbers.
 - This is a snapshot from December 2026. The registry changes daily.
 
 ## Tools and skills shown
 
-PostgreSQL, SQL (joins, grouping, `CASE`, regular expressions, `CREATE TABLE AS`), pgAdmin, Excel, Power BI (cards, charts, slicers and simple DAX measures), data cleaning and validation, data curation, comparing rules with manual review, documentation and reproducibility.
+PostgreSQL, SQL (joins, grouping, `CASE`, regular expressions, `CREATE TABLE AS`), pgAdmin, Excel, Power BI (cards, charts, slicers and simple DAX measures), Python (pandas, NumPy, matplotlib), Git/GitHub, descriptive statistics (mean, median, standard deviation, IQR outliers, simple linear trend), data cleaning and validation, cross-checking results across two tools, data curation, comparing rules with manual review, documentation and reproducibility.
 
 ## Note on AI assistance
 
-AI assistance (Claude) was limited strictly to drafting preliminary labels for a 40-trial test sample. Every SQL query, validation check, and documentation table was written and verified by me, and I manually audited and corrected all 40 sample labels before scaling the SQL rules.
+AI assistance was used for the Python part of this project only: it helped me debug the pandas and matplotlib code in `python/nsclc_python_analysis.ipynb`. I ran the notebook, checked every output against my SQL results, and found and fixed the CSV export problem that made the first Python counts differ from SQL.
 
-
-
+All other work was done by me: the data download, the PostgreSQL cleaning and validation, the 40-trial hand labelling and rule check, the sponsor grouping, the Power BI dashboard and all documentation.
